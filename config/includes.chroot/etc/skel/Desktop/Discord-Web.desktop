@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Discord (Web)
+Comment=Ouvrir Discord dans Firefox
+Exec=firefox-esr --new-window https://discord.com/app
+Icon=web-browser
+Terminal=false
+Categories=Network;Chat;
