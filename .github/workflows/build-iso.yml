@@ -14,24 +14,22 @@ permissions:
 jobs:
   build-iso:
     runs-on: ubuntu-24.04
-    container:
-      image: debian:trixie
     steps:
       - name: Install build dependencies
         shell: bash
         run: |
-          apt-get update
-          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            ca-certificates git live-build debootstrap xorriso squashfs-tools \
-            grub-pc-bin grub-efi-amd64-bin grub-efi-ia32-bin mtools \
-            dosfstools rsync curl
+          sudo apt-get update
+          sudo apt-get install -y software-properties-common
+          sudo add-apt-repository universe -y
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends             ca-certificates live-build debootstrap xorriso squashfs-tools             grub-pc-bin grub-efi-amd64-bin grub-efi-ia32-bin mtools             dosfstools rsync curl
       - name: Checkout source
         uses: actions/checkout@v4
       - name: Build ISO
         shell: bash
         run: |
           chmod +x BUILD-ISO.sh
-          ./BUILD-ISO.sh
+          sudo ./BUILD-ISO.sh
       - name: Find ISO
         id: iso
         shell: bash
@@ -41,6 +39,7 @@ jobs:
             echo "Aucun fichier ISO produit." >&2
             exit 1
           fi
+          sudo chmod a+r "$ISO"
           echo "path=$ISO" >> "$GITHUB_OUTPUT"
       - name: Upload ISO artifact
         uses: actions/upload-artifact@v4
