@@ -5,33 +5,11 @@ grep -q '^fr_FR.UTF-8 UTF-8' /etc/locale.gen || echo 'fr_FR.UTF-8 UTF-8' >> /etc
 locale-gen
 update-locale LANG=fr_FR.UTF-8
 mkdir -p /etc/default /etc/sysctl.d
-cat > /etc/default/zramswap
-ALGO=zstd
-PERCENT=50
-PRIORITY=100
-ZRAM_EOF
-cat > /etc/sysctl.d/99-atom-os-lite.conf
-SYSCTL_EOF
-vm.swappiness=100
-vm.vfs_cache_pressure=50
-SYSCTL_EOF
+printf '%s\n' 'ALGO=zstd' 'PERCENT=50' 'PRIORITY=100' > /etc/default/zramswap
+printf '%s\n' 'vm.swappiness=100' 'vm.vfs_cache_pressure=50' > /etc/sysctl.d/99-atom-os-lite.conf
 for service in NetworkManager bluetooth cups lightdm tlp zramswap acpid; do
   systemctl enable "$service" 2>/dev/null || true
 done
 systemctl disable NetworkManager-wait-online.service 2>/dev/null || true
-mkdir -p /usr/share/atom-os-lite/scripts
-chmod 0755 /usr/share/atom-os-lite/scripts/*.sh 2>/dev/null || true
 chmod 0644 /etc/skel/Desktop/*.desktop 2>/dev/null || true
-if [ "$(dpkg --print-architecture)" = "amd64" ]; then
-  tmp_deb="$(mktemp --suffix=.deb)"
-  if curl -fL 'https://discord.com/api/download?platform=linux&format=deb' -o "$tmp_deb"; then
-    if ! apt-get install -y "$tmp_deb"; then
-      echo "Discord natif non installé ; utiliser Discord Web."
-      apt-get -f install -y || true
-    fi
-  else
-    echo "Téléchargement Discord indisponible ; utiliser Discord Web."
-  fi
-  rm -f "$tmp_deb"
-fi
 exit 0
