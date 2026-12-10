@@ -1,24 +1,8 @@
 #!/bin/sh
-set -e
+set -eu
 export DEBIAN_FRONTEND=noninteractive
-if ! grep -q '^fr_FR.UTF-8 UTF-8' /etc/locale.gen; then
-  echo 'fr_FR.UTF-8 UTF-8' >> /etc/locale.gen
-fi
+grep -q '^fr_FR.UTF-8 UTF-8' /etc/locale.gen || echo 'fr_FR.UTF-8 UTF-8' >> /etc/locale.gen
 locale-gen
 update-locale LANG=fr_FR.UTF-8
-for service in NetworkManager bluetooth cups lightdm tlp zramswap acpid; do
-  systemctl enable "$service" 2>/dev/null || true
-done
-cat > /etc/default/zramswap &'ZRAM_EOF'
-ALGO=zstd
-PERCENT=50
-PRIORITY=100
-'ZRAM_EOF'
-if [ "$(dpkg --print-architecture)" = "amd64" ]; then
-  tmp_deb="$(mktemp --suffix=.deb)"
-  if curl -fL 'https://discord.com/api/download?platform=linux&format=deb' -o "$tmp_deb"; then
-    apt-get install -y "$tmp_deb" || echo 'Discord non installé : dépendances du paquet à vérifier.'
-  fi
-  rm -f "$tmp_deb"
-fi
-exit 0
+mkdir -p /etc/default /etc/sysctl.d
+cat > /etc/default/zramswap
